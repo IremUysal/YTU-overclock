@@ -4,7 +4,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
 from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
@@ -42,8 +42,8 @@ class By(BaseModel):
 
 
 class RuleUpdate(By):
-    action: Action | None = None
-    active: bool | None = None
+    action: Optional[Action] = None
+    active: Optional[bool] = None
 
 
 class Fault(BaseModel):
@@ -53,8 +53,8 @@ class Fault(BaseModel):
 
 
 class SimControl(BaseModel):
-    paused: bool | None = None
-    planned_hours: float | None = Field(None, ge=0.5, le=8)
+    paused: Optional[bool] = None
+    planned_hours: Optional[float] = Field(None, ge=0.5, le=8)
 
 
 class TypePrice(BaseModel):
@@ -121,7 +121,7 @@ def create_app(db_path=None, run_loop=True, engine=None):
         return dict(history=list(m.history), ranges=e.models[m.type].ranges())
 
     @app.post("/api/machines/{machine_id}/readings", status_code=202)
-    async def reading(machine_id: str, body: Reading, x_device_key: str | None = Header(None)):
+    async def reading(machine_id: str, body: Reading, x_device_key: Optional[str] = Header(None)):
         key = os.getenv("DEVICE_KEY")
         if not key or x_device_key != key:
             raise HTTPException(401, "Cihaz anahtarı geçersiz veya sunucuda DEVICE_KEY tanımlı değil")

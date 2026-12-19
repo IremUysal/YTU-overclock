@@ -6,10 +6,10 @@ KOBİ'lerdeki manuel ve yarı otomatik makinelere takılan retrofit cihazının 
 
 ## Çalıştırma
 
-Gerekenler: Python 3.11+ ve Node.js 20.19+ (veya 22.12+).
+Tek gereken Python 3.9+. Derlenmiş arayüz depoda hazır, Node.js gerekmez.
 
 ```bash
-./start.sh        # macOS / Linux
+bash start.sh     # macOS / Linux
 start.bat         # Windows
 ```
 
@@ -62,6 +62,14 @@ curl -X POST http://localhost:8000/api/machines/pres-1/readings \
 ```
 
 `parts` ve `scrap`, son ölçümden beri sayılan adettir; `interval_min` o sürenin dakikasıdır. Veri geldikçe o makinede simülasyon durur. Sistem **gerçek makineye durdurma komutu göndermez**, kararı operatör uygular. Gerçek makinede optimum aralığın o makinenin kendi verisiyle yeniden öğrenilmesi gerekir.
+
+## Arayüzü değiştirmek
+
+Node.js 20.19+ (veya 22.12+) gerekir. `frontend/src` içinde değişiklik yaptıktan sonra yeniden derle:
+
+```bash
+cd frontend && npm ci && npm run build
+```
 
 ## Testler
 
