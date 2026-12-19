@@ -1,0 +1,76 @@
+# Retrofit Verimlilik Takibi
+
+KOBİ'lerdeki manuel ve yarı otomatik makinelere takılan retrofit cihazının verisini izler. Makine optimum aralığın dışına çıkınca olası nedeni bulur, **devam etmenin ve durdurmanın tahmini kaybını** karşılaştırır ve karar vericiye sorar. Karar istenirse kurala dönüşür ve aynı tipteki bütün makinelere uygulanır.
+
+> Bu sürümde donanım yoktur. Makineler, geçmiş kayıtlar ve başlangıç fiyatları **simülasyondur**.
+
+## Çalıştırma
+
+Gerekenler: Python 3.11+ ve Node.js 20.19+ (veya 22.12+).
+
+```bash
+./start.sh        # macOS / Linux
+start.bat         # Windows
+```
+
+Sonra http://localhost:8000 adresini aç. İlk kurulum internet ister, sonrası çevrimdışı çalışır.
+
+**Telefondan açmak için** bilgisayar ve telefon aynı ağda olmalı. `HOST=0.0.0.0 ./start.sh` ile başlat, telefonda `http://BILGISAYAR_IP:8000` adresine git. Uygulamada giriş ekranı yoktur, bu yüzden yalnızca güvendiğin ağda kullan.
+
+## 2 dakikalık demo
+
+1. **Canlı:** Dört makine "Sorun yok" gösterir. Demo panelinden planlı duruşa kalan süreyi 6 saat yap.
+2. Pres 1 için **Aşınmış takım** başlat. Yaklaşık 15 saniye sonra uyarı gelir.
+3. **Uyarılar:** Nedeni ve iki kayıp tahminini göster, "Hesabı göster" ile formülü aç.
+4. "Bu kararı kural yap" seçeneğini işaretle ve **Durdur**'a bas.
+5. Aynı sorunu Pres 2'de başlat. Sistem kuralı kendisi uygular.
+6. Enjeksiyon 1'de **Tanımadığı bir sorun** başlat. Sistem neden uydurmaz, kontrol ister.
+7. **Rapor:** Önlenen tahmini kaybı ve karar geçmişini göster.
+
+Simülasyonda 1 saniye 2 dakikadır. Anlatırken **Duraklat** düğmesini kullanabilirsin.
+
+## Nasıl çalışır?
+
+| Adım | Yöntem | Dosya |
+|---|---|---|
+| Ölçüm | Simülatör veya gerçek cihaz | `backend/app/simulator.py` |
+| Optimum aralık | Makine tipinin normal verisinden öğrenilir | `backend/app/efficiency.py` |
+| Neden tahmini | Random Forest, tanımadığı durum için Local Outlier Factor | `backend/app/efficiency.py` |
+| Onarım süresi, arıza olasılığı | Geçmiş kayıtların ortancası ve oranı | `backend/app/db.py` |
+| Kayıp hesabı | Açık formül, yapay zekâ rakam üretmez | `backend/app/loss.py` |
+| Uyarı, karar, kural | Durum makinesi | `backend/app/engine.py` |
+| Arayüz | React, WebSocket | `frontend/src` |
+
+```
+DEVAM = (fazla enerji × enerji fiyatı + fazla fire × parça maliyeti) × planlı duruşa kalan saat
+        + arıza olasılığı × arıza maliyeti
+DUR   = onarım süresi × parça/saat × parça başı kâr + yeniden başlatma maliyeti
+```
+
+"Devam" seçeneği, onarımın planlı duruşta üretim kaybı olmadan yapılacağını varsayar. Boşta çalışmada süre, planlı duruş yerine tahmini beklemedir.
+
+**Kuralın sınırları:** Kural yalnızca aynı makine tipi ve aynı sorunda geçerlidir. Kayıp, kuraldaki düzeyin 1,5 katını aşarsa sistem yeniden sorar. Nedeni belirsiz sorun kurala dönüşemez.
+
+## Gerçek cihaz bağlamak
+
+Sunucuyu `DEVICE_KEY` ile başlat, cihazdan (örneğin ESP32) ölçüm gönder:
+
+```bash
+curl -X POST http://localhost:8000/api/machines/pres-1/readings \
+  -H "X-Device-Key: $DEVICE_KEY" -H "Content-Type: application/json" \
+  -d '{"power_kw":22.4,"air_m3h":30,"temp_c":48,"vibration_mms":2.0,"parts":3,"scrap":0,"interval_min":2}'
+```
+
+`parts` ve `scrap`, son ölçümden beri sayılan adettir; `interval_min` o sürenin dakikasıdır. Veri geldikçe o makinede simülasyon durur. Sistem **gerçek makineye durdurma komutu göndermez**, kararı operatör uygular. Gerçek makinede optimum aralığın o makinenin kendi verisiyle yeniden öğrenilmesi gerekir.
+
+## Testler
+
+```bash
+cd backend && ../.venv/bin/python -m pytest
+```
+
+## Sınırlamalar
+
+- Modeller sentetik veriyle eğitildi, gerçek fabrikadaki doğruluğu bilinmiyor.
+- "Önlenen tahmini kayıp", seçilen kararın diğer seçeneğe göre farkıdır, ölçülmüş tasarruf değildir.
+- Kullanıcı girişi ve yetkilendirme yoktur.
