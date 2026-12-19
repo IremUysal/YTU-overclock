@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ACTIONS, api, clock, tl, useLoad } from './api.js'
+import { ACTIONS, api, clock, num, tl, useLoad } from './api.js'
 
 export function Rules({ user }) {
   const { data, setData, error } = useLoad('/rules')
@@ -33,6 +33,26 @@ const Log = ({ rows }) => (
   <ul className="log">{rows.map((e, i) => <li key={i}><time>{clock(e.ts)}</time><span>{e.text}<small>{e.who}</small></span></li>)}</ul>
 )
 
+// Sayılar research/cnc_bulgusu.py ile üretildi, canlı veri değildir.
+const CNC = [['Kesim yaparken', 0.176], ['Kesim yapmazken', 0.174]]
+
+function RealData() {
+  return (
+    <section className="card real">
+      <h2>Gerçek veri bulgusu</h2>
+      <p>Gerçek bir CNC tezgâhı, sürenin <b>%27,5'inde</b> kesim yapmıyordu. Mil motoru bu sırada neredeyse aynı gücü çekti.</p>
+      {CNC.map(([label, kw]) => (
+        <div key={label} className="measure">
+          <span className="row"><span>{label}</span><b>{num(kw, 3)} kW</b></span>
+          <span className="bar"><i style={{ width: `${(kw / 0.176) * 100}%` }} /></span>
+        </div>
+      ))}
+      <p>Bu yüzden kit, enerjinin yanında üretimi de ölçer.</p>
+      <p className="muted small">Laboratuvar verisidir. Kesim dışı sürenin bir kısmı zorunlu harekettir, tamamı israf sayılmaz. Kaynak: CNC Mill Tool Wear, Michigan Üniversitesi SMART Lab, 18 deney.</p>
+    </section>
+  )
+}
+
 const RESULT = { pending: 'Karar bekliyor', active: 'Sürüyor', resolved: 'Giderildi', closed: 'Kapandı' }
 
 export function Report({ minute }) {
@@ -48,6 +68,7 @@ export function Report({ minute }) {
         <p>Önlenen tahmini kayıp. Seçilen kararların, diğer seçeneğe göre farkının toplamıdır; ölçülmüş tasarruf değildir.</p>
       </section>
       <p className="counts"><span><b>{s.total}</b> uyarı</span><span><b>{s.by_rule}</b> kuralla çözüldü</span><span><b>{s.pending}</b> karar bekliyor</span></p>
+      <RealData />
       <section className="card">
         <h2>Uyarı geçmişi</h2>
         {data.alerts.length === 0 ? <p className="muted">Henüz uyarı açılmadı. Makineler optimum aralıkta çalışıyor.</p> : (

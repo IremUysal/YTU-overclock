@@ -48,3 +48,4 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; } td, th { text
 .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .actions button { min-height: 52px; padding: 8px 4px; } .decided { border-top: 1px solid var(--line); padding-top: 14px; }
 .off { opacity: .75; } .total { background: var(--blue); color: #fff; } .total b { font-size: 44px; line-height: 1.1; } .total p { margin: 6px 0 0; }
 .counts { display: flex; flex-wrap: wrap; gap: 8px 24px; } .log li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); } .log time { color: var(--muted); }
+.measure { margin-bottom: 12px; } .measure .bar { display: block; height: 10px; background: var(--ground); margin-top: 4px; } .measure .bar i { display: block; height: 100%; background: var(--blue); } .measure + .measure .bar i { background: #d95f02; }

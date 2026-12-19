@@ -77,6 +77,14 @@ cd frontend && npm ci && npm run build
 cd backend && ../.venv/bin/python -m pytest
 ```
 
+## Gerçek veri bulgusu
+
+Rapor ekranındaki kart, [CNC Mill Tool Wear](https://www.kaggle.com/datasets/shasun/tool-wear-detection-in-cnc-mill) verisinden hesaplandı (Michigan Üniversitesi SMART Lab, 18 deney). Tezgâh sürenin %27,5'inde kesim yapmıyordu, mil motoru ise neredeyse aynı gücü çekti (0,174 ve 0,176 kW). Veri laboratuvardandır ve bu sürenin bir kısmı zorunlu harekettir.
+
+Veri depoda yoktur. Sayıları yeniden üretmek için ZIP'i açıp çalıştır: `python research/cnc_bulgusu.py KLASOR`
+
+Aynı veride aşınmış takım tespitini de denedik. Satırlar karışık bölününce doğruluk %99 çıktı, ama model görmediği deneylerde güvenilir sonuç vermedi. Bu yüzden uygulamadaki model simülasyon verisiyle eğitilir ve gerçek saha başarısı iddia edilmez.
+
 ## Sınırlamalar
 
 - Modeller sentetik veriyle eğitildi, gerçek fabrikadaki doğruluğu bilinmiyor.
