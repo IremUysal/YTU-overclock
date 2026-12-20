@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { num, STATUS, useLoad } from './api.js'
 
-const CHARTS = [['power', 'Güç', 'kW', 1], ['air', 'Basınçlı hava', 'm³/saat', 0], ['kwh_per_part', 'Parça başına enerji', 'kWh', 3],
+const CHARTS = [['power', 'Güç', 'kW', 1], ['air', 'Basınçlı hava', 'm³/saat', 0], ['kwh_per_part', 'Parça başına enerji', 'kWh', 2],
   ['scrap_rate', 'Fire oranı', '%', 1], ['temp', 'Sıcaklık', '°C', 0], ['vibration', 'Titreşim', 'mm/s', 1]]
 
 export default function Detail({ machine: m, minute, back, toAlert }) {
@@ -24,7 +24,7 @@ export default function Detail({ machine: m, minute, back, toAlert }) {
       {error && <p className="error">{error}</p>}
       <div className="grid">
         {data && CHARTS.map(([k, label, unit, d]) => (
-          <Chart key={k} label={k === 'kwh_per_part' && m.unit === 'metre' ? 'Metre başına enerji' : label} unit={unit} digits={d} range={data.ranges[k]} values={points.map((p) => p[k])} />
+          <Chart key={k} label={label} unit={unit} digits={d} range={data.ranges[k]} values={points.map((p) => p[k])} />
         ))}
       </div>
     </>

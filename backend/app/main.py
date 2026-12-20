@@ -117,7 +117,6 @@ def create_app(db_path=None, run_loop=True, engine=None):
     @app.get("/api/meta")
     async def meta():
         return dict(faults=FAULTS, types={k: v["label"] for k, v in TYPES.items()},
-                    units={k: v["unit"] for k, v in TYPES.items()},
                     features={k: dict(label=v[0], unit=v[1]) for k, v in FEATURES.items()})
 
     @app.get("/api/machines/{machine_id}")

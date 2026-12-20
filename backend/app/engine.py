@@ -5,8 +5,8 @@ import time
 from collections import deque
 
 from . import loss
-from .config import (ACTIONS, ALERT_AFTER, FAULTS, KWH_PER_M3_AIR, MACHINES, RULE_LIMIT,
-                     SHIFT_MINUTES, SIM_MINUTES_PER_TICK, TYPES, WINDOW, cause_label)
+from .config import (ACTIONS, ALERT_AFTER, CAUSES, FAULTS, KWH_PER_M3_AIR, MACHINES, RULE_LIMIT,
+                     SHIFT_MINUTES, SIM_MINUTES_PER_TICK, TYPES, WINDOW)
 from .db import now
 from .efficiency import TypeModel, features
 from .simulator import SimMachine
@@ -145,7 +145,7 @@ class Engine:
         model = self.models[m.type]
         cause, confidence = model.diagnose(f)
         a = dict(machine_id=m.id, machine=m.info["name"], type=m.type, type_label=TYPES[m.type]["label"],
-                 cause=cause, cause_label=cause_label(m.type, cause), confidence=confidence,
+                 cause=cause, cause_label=CAUSES[cause], confidence=confidence,
                  signals=model.deviations(f), status="pending", action=None, decided_by=None,
                  rule_id=None, note=None, created=now(), opened_minute=self.minute,
                  external=m.external)
@@ -192,8 +192,7 @@ class Engine:
             excess_scrap_h=max(scrap, 0), part_cost=price["part_cost"], hours_left=hours_left,
             failure_prob=0 if idle else risk, failure_cost=price["failure_cost"],
             repair_h=repair["mid"], repair_low_h=repair["low"], repair_high_h=repair["high"],
-            parts_h=f["parts_h"], profit=price["profit"], restart_cost=price["wake_cost" if idle else "restart_cost"],
-            unit=t["unit"])
+            parts_h=f["parts_h"], profit=price["profit"], restart_cost=price["wake_cost" if idle else "restart_cost"])
         a["history_count"] = repair["count"]
         if a["cause"] == "unknown":
             a["recommendation"] = None
@@ -297,7 +296,7 @@ class Engine:
         for r in rows:
             r["active"] = bool(r["active"])
             r["type_label"] = TYPES[r["machine_type"]]["label"]
-            r["cause_label"] = cause_label(r["machine_type"], r["cause"])
+            r["cause_label"] = CAUSES[r["cause"]]
             r["log"] = self.db.all("SELECT ts, who, text FROM events WHERE rule_id=? ORDER BY id DESC LIMIT 10", r["id"])
             r["applied"] = self.db.one("SELECT COUNT(*) n FROM events WHERE who=?", f"Kural #{r['id']}")["n"]
         return rows
@@ -345,7 +344,7 @@ class Engine:
     def snapshot(self):
         out = []
         for m in self.machines.values():
-            out.append(dict(m.info, type_label=TYPES[m.type]["label"], unit=TYPES[m.type]["unit"], status=self.status(m),
+            out.append(dict(m.info, type_label=TYPES[m.type]["label"], status=self.status(m),
                             source="device" if m.external else "simulation", last=m.last,
                             features=m.features, point=m.history[-1] if m.history else None,
                             remaining_min=None if m.until is None else max(0, round(m.until - self.minute)),
