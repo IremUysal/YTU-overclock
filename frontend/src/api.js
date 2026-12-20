@@ -9,7 +9,7 @@ export async function api(path, method = 'GET', body) {
   const data = await res.json().catch(() => null)
   if (!res.ok) {
     const d = data?.detail
-    throw new Error(typeof d === 'string' ? d : 'Girilen değerleri kontrol edip yeniden deneyin.')
+    throw new Error(typeof d === 'string' ? d : 'Girilen değerleri kontrol edip yeniden dene.')
   }
   return data
 }

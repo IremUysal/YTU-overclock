@@ -41,6 +41,10 @@ class By(BaseModel):
     by: str = Name
 
 
+class MachineName(BaseModel):
+    name: str = Name
+
+
 class RuleUpdate(By):
     action: Optional[Action] = None
     active: Optional[bool] = None
@@ -99,7 +103,7 @@ def create_app(db_path=None, run_loop=True, engine=None):
                 log.exception("Canlı döngüde hata")
             await asyncio.sleep(TICK_SECONDS)
 
-    app = FastAPI(title="Retrofit Verimlilik Takibi", lifespan=lifespan)
+    app = FastAPI(title="Overclock", lifespan=lifespan)
 
     @app.exception_handler(EngineError)
     async def engine_error(_: Request, exc: EngineError):
@@ -119,6 +123,12 @@ def create_app(db_path=None, run_loop=True, engine=None):
         e = app.state.engine
         m = e.machine(machine_id)
         return dict(history=list(m.history), ranges=e.models[m.type].ranges())
+
+    @app.patch("/api/machines/{machine_id}")
+    async def rename(machine_id: str, body: MachineName):
+        app.state.engine.rename(machine_id, body.name)
+        await broadcast(app)
+        return {"ok": True}
 
     @app.post("/api/machines/{machine_id}/readings", status_code=202)
     async def reading(machine_id: str, body: Reading, x_device_key: Optional[str] = Header(None)):
@@ -161,7 +171,7 @@ def create_app(db_path=None, run_loop=True, engine=None):
     async def save_settings(body: Settings):
         if set(body.types) != set(TYPES):
             raise HTTPException(422, "Bütün makine tiplerinin değerleri gönderilmeli")
-        app.state.engine.db.save_settings(body.model_dump())
+        app.state.engine.db.save_settings({**app.state.engine.db.settings(), **body.model_dump()})
         return body
 
     @app.post("/api/simulation/fault")

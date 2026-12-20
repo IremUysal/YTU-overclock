@@ -20,7 +20,7 @@ class EngineError(ValueError):
 
 class Machine:
     def __init__(self, info, seed):
-        self.info = info
+        self.info = dict(info)
         self.id, self.type = info["id"], info["type"]
         self.sim = SimMachine(self.type, seed)
         self.history = deque(maxlen=120)
@@ -48,6 +48,9 @@ class Engine:
         self.models = models or {t: TypeModel(t) for t in TYPES}
         self.machines = {m["id"]: Machine(m, None if seed is None else seed + i)
                          for i, m in enumerate(MACHINES)}
+        for mid, name in db.settings().get("names", {}).items():
+            if mid in self.machines:
+                self.machines[mid].info["name"] = name
         self.minute = 0
         self.planned = SHIFT_MINUTES
         self.paused = False
@@ -208,6 +211,19 @@ class Engine:
         if machine_id not in self.machines:
             raise EngineError("Makine bulunamadı")
         return self.machines[machine_id]
+
+    def rename(self, machine_id, name):
+        m = self.machine(machine_id)
+        name = name.strip()
+        if not name:
+            raise EngineError("Makine adı boş olamaz")
+        settings = self.db.settings()
+        settings.setdefault("names", {})[machine_id] = name
+        self.db.save_settings(settings)
+        m.info["name"] = name
+        if m.alert:
+            m.alert["machine"] = name
+            self._save(m.alert)
 
     def _by_alert(self, alert_id):
         for m in self.machines.values():

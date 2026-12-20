@@ -1,5 +1,5 @@
 {
-  "name": "retrofit-verimlilik-takibi",
+  "name": "overclock",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,8 +8,8 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource-variable/saira": "^5.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
-    "@fontsource/ibm-plex-sans-condensed": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

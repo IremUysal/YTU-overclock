@@ -40,18 +40,20 @@ function Alert({ m, a, user }) {
       {a.note && <p className="note">{a.note}</p>}
 
       <h3>Tahmini kayıp</h3>
+      <div className="options">
       <Option title={idle ? 'Boşta açık kalırsa' : 'Bu hâlde devam edilirse'} data={cont} top={top} best={!cheaperStop}
         sub={idle ? `Tahmini bekleme: ${hours(cont.hours)}` : `Planlı duruşa kadar: ${hours(cont.hours)}`} />
       <Option title={idle ? 'Beklemeye alınırsa' : 'Durdurulup onarılırsa'} data={stop} top={top} best={cheaperStop}
         sub={idle ? 'Üretim zaten durmuş, yalnızca yeniden başlatma kaybı olur'
           : `Üretim duruşu: ${hours(stop.low_h)} – ${hours(stop.high_h)}, kayıp ${tl(stop.low)} – ${tl(stop.high)}`} />
+      </div>
       <p className="muted small">Onarım süresi {a.history_count} geçmiş kayıttan tahmin edildi. Tutarlar Ayarlar'daki fiyatlarla hesaplanır.</p>
 
       {pending ? (
         <>
           <p className="advice">{a.recommendation
             ? <>Öneri: <b>{ACTIONS[a.recommendation]}</b>. Tahmini fark {tl(a.loss.difference)}.</>
-            : 'Neden bilinmediği için öneri verilmiyor. Makineyi kontrol ettirin.'}</p>
+            : 'Neden bilinmediği için öneri verilmiyor. Makineyi kontrol ettir.'}</p>
           {a.cause !== 'unknown' && (
             <label className="check"><input type="checkbox" checked={rule} onChange={(e) => setRule(e.target.checked)} />
               <span>Bu kararı kural yap. Bütün <b>{a.type_label.toLocaleLowerCase('tr-TR')}</b> makinelerinde aynı sorunda uygulanır.</span></label>

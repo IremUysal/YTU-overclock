@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { COLORS, THEMES } from './prefs.js'
 import { ACTIONS, api, clock, num, tl, useLoad } from './api.js'
 
 export function Rules({ user }) {
@@ -8,9 +9,9 @@ export function Rules({ user }) {
   return (
     <>
       <h1>Kurallar</h1>
-      <p className="muted">Kural, siz değiştirene veya kapatana kadar aynı tipteki bütün makinelere uygulanır. Kayıp belirgin artarsa yine size sorulur.</p>
+      <p className="muted">Kural, sen değiştirene veya kapatana kadar aynı tipteki bütün makinelere uygulanır. Kayıp belirgin artarsa yine sana sorulur.</p>
       {(error || fail) && <p className="error" role="alert">{error || fail}</p>}
-      {data?.length === 0 && <p className="card calm">Henüz kural yok. Bir uyarıda karar verirken "Bu kararı kural yap" seçeneğini işaretleyin.</p>}
+      {data?.length === 0 && <p className="card calm">Henüz kural yok. Bir uyarıda karar verirken "Bu kararı kural yap" seçeneğini işaretle.</p>}
       {data?.map((r) => (
         <article key={r.id} className={`card ${r.active ? '' : 'off'}`}>
           <p className="muted">Kural #{r.id}{!r.active && ', kapalı'}</p>
@@ -86,7 +87,46 @@ export function Report({ minute }) {
 
 const FIELDS = [['part_cost', 'Parça maliyeti (TL)'], ['profit', 'Parça başı kâr (TL)'], ['restart_cost', 'Yeniden başlatma (TL)'], ['failure_cost', 'Arıza maliyeti (TL)']]
 
-export function Settings({ user, setUser }) {
+function MachineName({ m }) {
+  const [name, setName] = useState(m.name)
+  const [msg, setMsg] = useState(null)
+  const save = (e) => {
+    e.preventDefault()
+    api(`/machines/${m.id}`, 'PATCH', { name }).then(() => setMsg({ ok: 'Kaydedildi' }), (er) => setMsg({ error: er.message }))
+  }
+  return (
+    <form className="rename" onSubmit={save}>
+      <label>{m.type_label}<input value={name} maxLength={40} required onChange={(e) => { setName(e.target.value); setMsg(null) }} /></label>
+      <button disabled={name.trim() === m.name || !name.trim()}>Adı kaydet</button>
+      <span role="status" className={msg?.error ? 'error small' : 'muted small'}>{msg?.error || msg?.ok}</span>
+    </form>
+  )
+}
+
+function Personal({ prefs, setPrefs }) {
+  return (
+    <section className="card">
+      <h2>Görünüm</h2>
+      <div className="fields">
+        <label>Adın<input value={prefs.name} maxLength={40} autoComplete="given-name" onChange={(e) => setPrefs({ name: e.target.value })} /></label>
+        <label>İşletme adı<input value={prefs.company} maxLength={40} autoComplete="organization" onChange={(e) => setPrefs({ company: e.target.value })} /></label>
+      </div>
+      <fieldset><legend>Renk</legend>
+        {Object.entries(COLORS).map(([k, [label, hex]]) => (
+          <label key={k} className="pick"><input type="radio" name="color" checked={prefs.color === k} onChange={() => setPrefs({ color: k })} />
+            <i style={{ background: hex }} />{label}</label>
+        ))}</fieldset>
+      <fieldset><legend>Tema</legend>
+        {Object.entries(THEMES).map(([k, label]) => (
+          <label key={k} className="pick"><input type="radio" name="theme" checked={prefs.theme === k} onChange={() => setPrefs({ theme: k })} />{label}</label>
+        ))}</fieldset>
+      <label className="check"><input type="checkbox" checked={prefs.demo} onChange={(e) => setPrefs({ demo: e.target.checked })} />Canlı ekranda demo panelini göster</label>
+      <p className="muted small">Bu seçimler hemen uygulanır ve bu tarayıcıda saklanır. Verdiğin kararlar adınla kaydedilir.</p>
+    </section>
+  )
+}
+
+export function Settings({ prefs, setPrefs, machines }) {
   const { data, setData, error } = useLoad('/settings')
   const meta = useLoad('/meta').data
   const [msg, setMsg] = useState(null)
@@ -102,17 +142,21 @@ export function Settings({ user, setUser }) {
     <label key={label}>{label}<input type="number" min="0" step="any" required inputMode="decimal" value={value} onChange={(e) => on(e.target.value)} /></label>
   )
   return (
-    <form onSubmit={save}>
+    <>
       <h1>Ayarlar</h1>
-      <section className="card fields"><label>Karar veren kişi<input value={user} maxLength={40} onChange={(e) => setUser(e.target.value)} /></label>
-        {field('Elektrik fiyatı (TL/kWh)', data.energy_price, (v) => setData({ ...data, energy_price: v }))}</section>
-      <p className="note">Başlangıç fiyatları örnektir. Kendi fabrikanızın değerleriyle değiştirin.</p>
+      <Personal prefs={prefs} setPrefs={setPrefs} />
+      <section className="card"><h2>Makine adları</h2>{machines.map((m) => <MachineName key={m.id} m={m} />)}</section>
+      <form className="prices" onSubmit={save}>
+      <h2>Fiyatlar</h2>
+      <section className="card fields">{field('Elektrik fiyatı (TL/kWh)', data.energy_price, (v) => setData({ ...data, energy_price: v }))}</section>
+      <p className="note">Başlangıç fiyatları örnektir. Kendi fabrikanın değerleriyle değiştir.</p>
       {Object.entries(data.types).map(([t, v]) => (
         <section key={t} className="card"><h2>{meta.types[t]}</h2>
           <div className="fields">{FIELDS.map(([k, label]) => field(label, v[k], (x) => setType(t, k, x)))}</div></section>
       ))}
       <button className="primary">Fiyatları kaydet</button>
       <p role="status" className={msg?.error ? 'error' : 'muted'}>{msg?.error || msg?.ok}</p>
-    </form>
+      </form>
+    </>
   )
 }

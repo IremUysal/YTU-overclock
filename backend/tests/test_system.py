@@ -173,3 +173,14 @@ def test_device_reading_needs_key_and_never_gets_commands(monkeypatch):
         assert m.alert["cause"] == "idle"
         e.decide(m.alert["id"], "hold", "İrem")
         assert m.sim.state == "running" and "elle" in m.alert["note"]
+
+
+def test_machine_name_survives_price_change_and_restart():
+    db = Database(":memory:")
+    e = Engine(db, seed=42, models=MODELS)
+    with TestClient(create_app(run_loop=False, engine=e)) as c:
+        assert c.patch("/api/machines/pres-1", json=dict(name="Büyük pres")).status_code == 200
+        assert c.patch("/api/machines/pres-1", json=dict(name="   ")).status_code == 409
+        prices = c.get("/api/settings").json()
+        assert c.put("/api/settings", json=prices).status_code == 200
+    assert Engine(db, seed=1, models=MODELS).machines["pres-1"].info["name"] == "Büyük pres"

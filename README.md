@@ -1,4 +1,4 @@
-# Retrofit Verimlilik Takibi
+# Overclock
 
 KOBİ'lerdeki manuel ve yarı otomatik makinelere takılan retrofit cihazının verisini izler. Makine optimum aralığın dışına çıkınca olası nedeni bulur, **devam etmenin ve durdurmanın tahmini kaybını** karşılaştırır ve karar vericiye sorar. Karar istenirse kurala dönüşür ve aynı tipteki bütün makinelere uygulanır.
 
@@ -50,6 +50,10 @@ DUR   = onarım süresi × parça/saat × parça başı kâr + yeniden başlatma
 "Devam" seçeneği, onarımın planlı duruşta üretim kaybı olmadan yapılacağını varsayar. Boşta çalışmada süre, planlı duruş yerine tahmini beklemedir.
 
 **Kuralın sınırları:** Kural yalnızca aynı makine tipi ve aynı sorunda geçerlidir. Kayıp, kuraldaki düzeyin 1,5 katını aşarsa sistem yeniden sorar. Nedeni belirsiz sorun kurala dönüşemez.
+
+## Kişiselleştirme
+
+Ayarlar ekranından adını, işletme adını, rengi, açık veya koyu görünümü ve makine adlarını değiştirebilirsin. Makine adları sunucuda, diğerleri o tarayıcıda saklanır.
 
 ## Gerçek cihaz bağlamak
 

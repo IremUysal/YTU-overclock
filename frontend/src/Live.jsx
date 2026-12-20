@@ -1,28 +1,66 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api, hours, num, STATUS } from './api.js'
+import Gauge from './Gauge.jsx'
 
-export default function Live({ state, open, pending, toAlerts }) {
+const GAUGES = { power: ['Güç', 'kW', 1], air: ['Basınçlı hava', 'm³/sa', 0], temp: ['Sıcaklık', '°C', 0], vibration: ['Titreşim', 'mm/s', 1],
+  kwh_per_part: ['Parça başına enerji', 'kWh', 2], scrap_rate: ['Fire oranı', '%', 1], idle_ratio: ['Boşta geçen süre', '%', 0] }
+
+function greeting() {
+  const h = new Date().getHours()
+  return h < 5 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'
+}
+
+function useRanges(ids) {
+  const [ranges, setRanges] = useState({})
+  useEffect(() => {
+    ids.split(',').forEach((id) => api(`/machines/${id}`).then((d) => setRanges((r) => ({ ...r, [id]: d.ranges })), () => {}))
+  }, [ids])
+  return ranges
+}
+
+export default function Live({ state, prefs, open, pending, go }) {
+  const ranges = useRanges(state.machines.map((m) => m.id).join(','))
+  const fine = state.machines.filter((m) => m.status === 'optimal').length
+  const name = prefs.name.trim()
   return (
     <>
-      {pending > 0
-        ? <button className="banner" onClick={toAlerts}>{pending} makine kararınızı bekliyor<span>İncele</span></button>
-        : <p className="calm">Karar bekleyen sorun yok.</p>}
-      <div className="grid">
-        {state.machines.map((m) => (
-          <button key={m.id} className={`card machine s-${m.status}`} onClick={() => open(m.id)}>
-            <span className="row"><b className="name">{m.name}</b><span className="status">{STATUS[m.status]}</span></span>
-            <span className="muted">{m.type_label}, {m.mode.toLocaleLowerCase('tr-TR')}</span>
-            <span className="metrics">
-              <span><b>{num(m.last?.power_kw)}</b> kW</span>
-              <span><b>{num(m.last?.air_m3h, 0)}</b> m³/sa hava</span>
-              <span><b>{num(m.last?.temp_c, 0)}</b> °C</span>
-            </span>
-            {m.alert && <span className="why">{m.alert.cause_label}{m.remaining_min != null && `, yaklaşık ${m.remaining_min} dk kaldı`}</span>}
-          </button>
-        ))}
+      <section className="intro">
+        <div>
+          <h1>{greeting()}{name && `, ${name}`}</h1>
+          <p>{fine === state.machines.length ? 'Bütün makineler optimum aralıkta çalışıyor.' : `${state.machines.length} makineden ${fine} tanesi optimum aralıkta.`}
+            {!name && <> <button className="link" onClick={() => go('settings')}>Adını ekle</button></>}</p>
+        </div>
+        <div className="shift">
+          <span className="row"><span>Planlı duruşa kalan</span><b>{hours(state.planned_min / 60)}</b></span>
+          <span className="track"><i style={{ width: `${Math.min(100 - (state.planned_min / 480) * 100, 100)}%` }} /></span>
+        </div>
+      </section>
+      {pending > 0 && <button className="banner" onClick={() => go('alerts')}>{pending} makine kararını bekliyor<span>Uyarıyı incele</span></button>}
+      <div className="machines">
+        {state.machines.map((m) => <Machine key={m.id} m={m} ranges={ranges[m.id]} open={() => open(m.id)} />)}
       </div>
-      <Demo state={state} />
+      {prefs.demo && <Demo state={state} />}
     </>
+  )
+}
+
+function Machine({ m, ranges, open }) {
+  // Sorun varken ibre, en çok sapan göstergeye geçer.
+  const running = !['stopped', 'standby'].includes(m.status)
+  const key = (running && m.alert?.signals[0]?.key) || 'power'
+  const [label, unit, digits] = GAUGES[key]
+  const value = key === 'power' ? m.last?.power_kw : m.features?.[key]
+  return (
+    <button className={`card machine s-${m.status}`} onClick={open}>
+      <Gauge label={label} unit={unit} digits={digits} value={value} range={ranges?.[key]} />
+      <span className="about">
+        <b className="name">{m.name}</b>
+        <span className="muted">{m.type_label}, {m.mode.toLocaleLowerCase('tr-TR')}</span>
+        <span className="status">{STATUS[m.status]}</span>
+        {m.alert ? <span className="why">{m.alert.cause_label}{m.remaining_min != null && `, yaklaşık ${m.remaining_min} dk kaldı`}</span>
+          : <span className="muted small">{num(m.last?.air_m3h, 0)} m³/sa hava, {num(m.last?.temp_c, 0)} °C</span>}
+      </span>
+    </button>
   )
 }
 
@@ -35,7 +73,7 @@ function Demo({ state }) {
   return (
     <section className="card demo">
       <h2>Demo paneli</h2>
-      <p className="muted">1 saniye, simülasyonda 2 dakikadır. Planlı duruşa kalan: <b>{hours(state.planned_min / 60)}</b></p>
+      <p className="muted">Sunum için sorun başlat. 1 saniye, simülasyonda 2 dakikadır.</p>
       <div className="fields">
         <label>Makine<select value={machine} onChange={(e) => setMachine(e.target.value)}>
           {state.machines.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
