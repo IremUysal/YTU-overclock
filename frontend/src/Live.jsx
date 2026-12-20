@@ -69,6 +69,7 @@ function Demo({ state }) {
   const [fault, setFault] = useState('worn_tool')
   const [left, setLeft] = useState('6')
   const [msg, setMsg] = useState(null)
+  const [asking, setAsking] = useState(false)
   const send = (path, body, ok) => api(path, 'POST', body).then(() => setMsg({ ok }), (e) => setMsg({ error: e.message }))
   return (
     <section className="card demo">
@@ -91,6 +92,13 @@ function Demo({ state }) {
         <button onClick={() => send('/simulation', { planned_hours: Number(left) }, `Planlı duruşa ${left} saat kaldı olarak ayarlandı.`)}>Süreyi ayarla</button>
         <button onClick={() => send('/simulation', { paused: !state.paused }, state.paused ? 'Simülasyon devam ediyor.' : 'Simülasyon duraklatıldı.')}>{state.paused ? 'Sürdür' : 'Duraklat'}</button>
       </div>
+      {asking ? (
+        <div className="confirm">
+          <p>Raporlar, uyarılar ve kurallar silinir. Fiyatlar ve makine adları kalır. Geri alınamaz.</p>
+          <button className="danger" onClick={() => { setAsking(false); send('/simulation/restart', undefined, 'Simülasyon sıfırdan başladı.') }}>Evet, sıfırla</button>
+          <button onClick={() => setAsking(false)}>Vazgeç</button>
+        </div>
+      ) : <button className="link" onClick={() => setAsking(true)}>Simülasyonu sıfırla</button>}
       <p role="status" className={msg?.error ? 'error' : 'muted'}>{msg?.error || msg?.ok}</p>
     </section>
   )

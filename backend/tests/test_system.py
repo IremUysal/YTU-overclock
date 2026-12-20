@@ -196,3 +196,18 @@ def test_settings_from_older_version_are_completed():
     del old["types"]["conveyor"]["wake_cost"]
     db.save_settings(old)
     assert db.settings()["types"]["conveyor"]["wake_cost"] == 1.0
+
+
+def test_restart_clears_history_but_keeps_names_and_prices(engine):
+    engine.rename("pres-1", "Büyük pres")
+    a = alert(engine, "pres-1", "worn_tool")
+    engine.decide(a["id"], "stop", "İrem", make_rule=True)
+    run(engine, 60)
+    engine.restart()
+    report = engine.report()
+    assert report["summary"]["total"] == 0 and report["summary"]["avoided"] == 0
+    assert report["events"] == [] and engine.rules() == []
+    assert engine.db.repair_estimate("hydraulic_press", "worn_tool")["count"] == 40
+    assert engine.machines["pres-1"].info["name"] == "Büyük pres"
+    run(engine, 30)
+    assert alert(engine, "pres-1", "worn_tool")["status"] == "pending"

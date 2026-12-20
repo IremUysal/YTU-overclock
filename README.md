@@ -27,7 +27,7 @@ Sonra http://localhost:8000 adresini aç. İlk kurulum internet ister, sonrası 
 6. Enjeksiyon 1'de **Tanımadığı bir sorun** başlat. Sistem neden uydurmaz, kontrol ister.
 7. **Rapor:** Önlenen tahmini kaybı ve karar geçmişini göster.
 
-Simülasyonda 1 saniye 2 dakikadır. Anlatırken **Duraklat** düğmesini kullanabilirsin.
+Simülasyonda 1 saniye 2 dakikadır. Anlatırken **Duraklat** düğmesini kullanabilirsin. Her provadan sonra **Simülasyonu sıfırla** ile temiz başla.
 
 ## Nasıl çalışır?
 

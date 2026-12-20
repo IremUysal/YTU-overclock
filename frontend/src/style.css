@@ -98,3 +98,4 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; } td, th { text
 .measure { margin-bottom: 12px; } .measure .bar { display: block; height: 12px; background: var(--ground); margin-top: 4px; } .measure .bar i { display: block; height: 100%; background: var(--accent); } .measure + .measure .bar i { background: var(--signal); }
 @media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
 .impact { display: flex; flex-wrap: wrap; gap: 8px 36px; } .impact b { font-family: var(--display); font-stretch: 88%; font-weight: 650; font-size: 34px; line-height: 1.15; }
+.confirm { background: var(--tint); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .confirm p { flex: 1 1 280px; margin: 0; } button.danger { background: var(--alarm); border-color: var(--alarm); color: var(--on-alarm); font-weight: 600; }

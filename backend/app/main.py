@@ -180,6 +180,12 @@ def create_app(db_path=None, run_loop=True, engine=None):
         app.state.engine.inject(body.machine_id, body.fault, body.severity)
         return {"ok": True}
 
+    @app.post("/api/simulation/restart")
+    async def restart():
+        app.state.engine.restart()
+        await broadcast(app)
+        return {"ok": True}
+
     @app.post("/api/simulation")
     async def control(body: SimControl):
         e = app.state.engine

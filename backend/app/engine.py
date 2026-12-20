@@ -320,6 +320,18 @@ class Engine:
         m.sim.inject(fault, severity)
         self.db.event("Simülasyon", f"{m.info['name']}: {FAULTS[fault]} başlatıldı")
 
+    def restart(self):
+        """Demoyu sıfırdan başlatır. Fiyatlar ve makine adları korunur."""
+        for table in ("readings", "alerts", "rules", "events"):
+            self.db.run(f"DELETE FROM {table}")
+        self.db.run("DELETE FROM repairs WHERE synthetic=0")
+        self.minute, self.planned, self.paused = 0, SHIFT_MINUTES, False
+        for m in self.machines.values():
+            m.sim.clear()
+            m.sim.state, m.until, m.alert = "running", None, None
+            m.history.clear()
+            m.reset()
+
     def status(self, m):
         if m.sim.state != "running":
             return m.sim.state
