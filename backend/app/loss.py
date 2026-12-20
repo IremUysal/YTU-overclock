@@ -22,7 +22,7 @@ def hourly_loss(excess_kwh_h, energy_price, excess_scrap_h, part_cost):
 
 def compare(*, excess_kwh_h, energy_price, excess_scrap_h, part_cost, hours_left,
             failure_prob=0.0, failure_cost=0.0, repair_h, parts_h, profit, restart_cost,
-            repair_low_h=None, repair_high_h=None):
+            repair_low_h=None, repair_high_h=None, unit="parça"):
     energy = excess_kwh_h * energy_price * hours_left
     scrap = excess_scrap_h * part_cost * hours_left
     risk = failure_prob * failure_cost
@@ -36,7 +36,7 @@ def compare(*, excess_kwh_h, energy_price, excess_scrap_h, part_cost, hours_left
             dict(label="Fazla enerji", tl=round(energy, 2),
                  formula=f"{tr(excess_kwh_h)} kWh/saat × {price(energy_price)} TL × {tr(hours_left)} saat"),
             dict(label="Fazla fire", tl=round(scrap, 2),
-                 formula=f"{tr(excess_scrap_h)} parça/saat × {price(part_cost)} TL × {tr(hours_left)} saat"),
+                 formula=f"{tr(excess_scrap_h)} {unit}/saat × {price(part_cost)} TL × {tr(hours_left)} saat"),
             dict(label="Arıza riski", tl=round(risk, 2),
                  formula=f"%{tr(failure_prob * 100)} × {tr(failure_cost, 0)} TL"),
         ]),
@@ -45,7 +45,7 @@ def compare(*, excess_kwh_h, energy_price, excess_scrap_h, part_cost, hours_left
                   low=round(low * parts_h * profit + restart_cost, 2),
                   high=round(high * parts_h * profit + restart_cost, 2), items=[
             dict(label="Yapılamayan üretim", tl=round(production, 2),
-                 formula=f"{tr(repair_h, 2)} saat × {parts_h:.0f} parça × {price(profit)} TL"),
+                 formula=f"{tr(repair_h, 2)} saat × {parts_h:.0f} {unit} × {price(profit)} TL"),
             dict(label="Yeniden başlatma", tl=round(restart_cost, 2), formula="Ayarlar'daki sabit tutar"),
         ]),
         cheaper="stop" if stop < go else "continue",

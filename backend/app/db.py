@@ -47,9 +47,11 @@ class Database:
     def _seed(self):
         if not self.one("SELECT 1 FROM settings"):
             self.run("INSERT INTO settings VALUES(1,?)", json.dumps(DEFAULT_SETTINGS))
-        if not self.one("SELECT 1 FROM repairs"):
-            rng = random.Random(3)
-            for mtype in TYPES:
+        # Artık kullanılmayan makine tiplerinin kuralları silinir, yeni tiplere örnek geçmiş eklenir.
+        self.run(f"DELETE FROM rules WHERE machine_type NOT IN ({','.join('?' * len(TYPES))})", *TYPES)
+        rng = random.Random(3)
+        for mtype in TYPES:
+            if not self.one("SELECT 1 FROM repairs WHERE machine_type=?", mtype):
                 for cause, (median, fail) in HISTORY.items():
                     failures = round(40 * fail)
                     for i in range(40):
@@ -60,8 +62,8 @@ class Database:
     def settings(self):
         data = json.loads(self.one("SELECT data FROM settings")["data"])
         # Eski veritabanlarında bulunmayan alanlar varsayılanla tamamlanır.
-        for mtype, values in DEFAULT_SETTINGS["types"].items():
-            data["types"][mtype] = {**values, **data["types"].get(mtype, {})}
+        data["types"] = {mtype: {**values, **data["types"].get(mtype, {})}
+                         for mtype, values in DEFAULT_SETTINGS["types"].items()}
         return data
 
     def save_settings(self, data):

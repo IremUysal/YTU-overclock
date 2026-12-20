@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ACTIONS, api, clock, hours, num, tl } from './api.js'
 
+const digits = (v) => (v < 1 ? 3 : v < 10 ? 2 : 0)
+
 export default function Alerts({ machines, user }) {
   const list = machines.filter((m) => m.alert).sort((a, b) => (b.alert.status === 'pending') - (a.alert.status === 'pending'))
   return (
@@ -34,7 +36,7 @@ function Alert({ m, a, user }) {
       {a.confidence != null && <p>Neden tahmini güveni: <b>%{num(a.confidence * 100, 0)}</b> <span className="muted small">(model simülasyon verisiyle eğitildi)</span></p>}
       <ul className="signals">
         {a.signals.slice(0, 4).map((s) => (
-          <li key={s.key}><span>{s.label}</span><span><b>{num(s.value, s.value < 10 ? 2 : 0)}</b> {s.unit} <span className="muted">normal {num(s.normal, s.normal < 10 ? 2 : 0)}</span></span></li>
+          <li key={s.key}><span>{s.label}</span><span><b>{num(s.value, digits(s.value))}</b> {s.unit} <span className="muted">normal {num(s.normal, digits(s.normal))}</span></span></li>
         ))}
       </ul>
       {a.note && <p className="note">{a.note}</p>}
@@ -56,7 +58,7 @@ function Alert({ m, a, user }) {
             : 'Neden bilinmediği için öneri verilmiyor. Makineyi kontrol ettir.'}</p>
           {a.cause !== 'unknown' && (
             <label className="check"><input type="checkbox" checked={rule} onChange={(e) => setRule(e.target.checked)} />
-              <span>Bu kararı kural yap. Bütün <b>{a.type_label.toLocaleLowerCase('tr-TR')}</b> makinelerinde aynı sorunda uygulanır.</span></label>
+              <span>Bu kararı kural yap. Aynı tipteki (<b>{a.type_label.toLocaleLowerCase('tr-TR')}</b>) bütün makinelerde bu sorunda uygulanır.</span></label>
           )}
           <div className="actions">
             {options.map((x) => (

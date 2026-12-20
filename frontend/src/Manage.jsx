@@ -173,10 +173,10 @@ export function Settings({ prefs, setPrefs, machines }) {
       <form className="prices" onSubmit={save}>
       <h2>Fiyatlar</h2>
       <section className="card fields">{field('Elektrik fiyatı (TL/kWh)', data.energy_price, (v) => setData({ ...data, energy_price: v }))}</section>
-      <p className="note">Elektrik fiyatı EPDK'nın 4 Nisan 2026 sanayi tarifesidir (alçak gerilim, vergiler hariç). Diğer tutarlar varsayımdır, kendi fabrikanın değerleriyle değiştir. Parça başı kazanç, satış fiyatından malzemenin çıkmış hâlidir.</p>
+      <p className="note">Elektrik fiyatı EPDK'nın 4 Nisan 2026 sanayi tarifesidir (alçak gerilim, vergiler hariç). Diğer tutarlar varsayımdır, kendi fabrikanın değerleriyle değiştir. Parça veya metre başı kazanç, satış fiyatından malzemenin çıkmış hâlidir.</p>
       {Object.entries(data.types).map(([t, v]) => (
         <section key={t} className="card"><h2>{meta.types[t]}</h2>
-          <div className="fields">{FIELDS.map(([k, label]) => field(label, v[k], (x) => setType(t, k, x)))}</div></section>
+          <div className="fields">{FIELDS.map(([k, label]) => field(label.replace('Parça', meta.units[t] === 'metre' ? 'Metre' : 'Parça'), v[k], (x) => setType(t, k, x)))}</div></section>
       ))}
       <button className="primary">Fiyatları kaydet</button>
       <p role="status" className={msg?.error ? 'error' : 'muted'}>{msg?.error || msg?.ok}</p>

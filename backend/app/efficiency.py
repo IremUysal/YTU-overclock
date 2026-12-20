@@ -3,7 +3,7 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import LocalOutlierFactor
 
-from .config import FEATURES, MIN_CONFIDENCE, WINDOW
+from .config import FEATURES, MIN_CONFIDENCE, WINDOW, feature_label
 from .simulator import SimMachine
 
 KEYS = list(FEATURES)
@@ -51,6 +51,7 @@ class TypeModel:
     """Bir makine tipinin optimum aralığı ve neden tahmin modeli."""
 
     def __init__(self, machine_type, seed=7):
+        self.type = machine_type
         normal = _simulate(machine_type, None, 12, 90, seed)
         x = np.array([_vector(f) for f in normal])
         self.mean, self.std = x.mean(0), x.std(0)
@@ -84,8 +85,7 @@ class TypeModel:
         out = []
         for i, k in enumerate(KEYS):
             if f[k] > self.high[i]:
-                label, unit = FEATURES[k]
-                out.append(dict(key=k, label=label, unit=unit, value=round(f[k], 3),
+                out.append(dict(key=k, label=feature_label(self.type, k), unit=FEATURES[k][1], value=round(f[k], 3),
                                 normal=round(float(self.mean[i]), 3),
                                 score=float((f[k] - self.mean[i]) / self.scale[i])))
         return sorted(out, key=lambda d: -d["score"])

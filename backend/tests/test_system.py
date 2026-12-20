@@ -56,21 +56,21 @@ def test_normal_production_is_optimal():
 
 
 def test_short_spike_does_not_alert(engine):
-    engine.inject("pres-1", "air_leak")
+    engine.inject("apre-1", "air_leak")
     run(engine, 4)
-    engine.machines["pres-1"].sim.clear()
+    engine.machines["apre-1"].sim.clear()
     run(engine, 40)
-    assert engine.machines["pres-1"].alert is None
+    assert engine.machines["apre-1"].alert is None
 
 
-@pytest.mark.parametrize("machine", ["pres-1", "enjeksiyon-1", "konveyor-1"])
+@pytest.mark.parametrize("machine", ["apre-1", "enjeksiyon-1", "konveyor-1"])
 @pytest.mark.parametrize("fault", ["air_leak", "worn_tool", "idle"])
 def test_cause_is_found(engine, machine, fault):
     assert alert(engine, machine, fault)["cause"] == fault
 
 
 def test_unfamiliar_problem_is_not_guessed(engine):
-    a = alert(engine, "pres-1", "overheat")
+    a = alert(engine, "apre-1", "overheat")
     assert a["cause"] == "unknown" and a["recommendation"] is None
     with pytest.raises(EngineError):
         engine.decide(a["id"], "stop", "İrem", make_rule=True)
@@ -78,65 +78,65 @@ def test_unfamiliar_problem_is_not_guessed(engine):
 
 
 def test_recommendation_depends_on_problem(engine):
-    assert alert(engine, "pres-1", "worn_tool")["recommendation"] == "stop"
-    assert alert(engine, "pres-2", "air_leak")["recommendation"] == "continue"
+    assert alert(engine, "apre-1", "worn_tool")["recommendation"] == "stop"
+    assert alert(engine, "apre-2", "air_leak")["recommendation"] == "continue"
 
 
 # --- karar ---
 def test_stop_repairs_and_returns_to_production(engine):
-    a = alert(engine, "pres-1", "worn_tool")
-    before = engine.db.repair_estimate("hydraulic_press", "worn_tool")["count"]
+    a = alert(engine, "apre-1", "worn_tool")
+    before = engine.db.repair_estimate("finishing", "worn_tool")["count"]
     engine.decide(a["id"], "stop", "İrem")
-    assert engine.machines["pres-1"].sim.state == "stopped"
+    assert engine.machines["apre-1"].sim.state == "stopped"
     run(engine, 60)
-    assert engine.status(engine.machines["pres-1"]) == "optimal"
-    assert engine.db.repair_estimate("hydraulic_press", "worn_tool")["count"] == before + 1
+    assert engine.status(engine.machines["apre-1"]) == "optimal"
+    assert engine.db.repair_estimate("finishing", "worn_tool")["count"] == before + 1
 
 
 def test_hold_does_not_hide_a_real_fault(engine):
-    a = alert(engine, "pres-1", "worn_tool")
+    a = alert(engine, "apre-1", "worn_tool")
     engine.decide(a["id"], "hold", "İrem")
     run(engine, 80)
-    assert engine.machines["pres-1"].sim.state == "standby"
+    assert engine.machines["apre-1"].sim.state == "standby"
     engine.resolve(a["id"], "İrem")
-    assert engine.machines["pres-1"].sim.state == "running"
+    assert engine.machines["apre-1"].sim.state == "running"
 
 
 def test_continue_asks_again_when_loss_grows(engine):
-    a = alert(engine, "pres-1", "worn_tool", 0.7)
+    a = alert(engine, "apre-1", "worn_tool", 0.7)
     engine.decide(a["id"], "continue", "İrem")
-    engine.machines["pres-1"].sim.severity = 3
+    engine.machines["apre-1"].sim.severity = 3
     run(engine, 60)
-    assert engine.machines["pres-1"].alert["status"] == "pending"
+    assert engine.machines["apre-1"].alert["status"] == "pending"
 
 
 # --- kurallar ---
 def test_rule_applies_to_same_type_only(engine):
-    a = alert(engine, "pres-1", "worn_tool")
+    a = alert(engine, "apre-1", "worn_tool")
     engine.decide(a["id"], "stop", "İrem", make_rule=True)
-    other = alert(engine, "pres-2", "worn_tool")
+    other = alert(engine, "apre-2", "worn_tool")
     assert other["status"] == "active" and other["action"] == "stop"
     assert other["decided_by"].startswith("Kural #")
     assert alert(engine, "konveyor-1", "worn_tool")["status"] == "pending"
 
 
 def test_disabled_and_changed_rule(engine):
-    a = alert(engine, "pres-1", "air_leak")
+    a = alert(engine, "apre-1", "air_leak")
     engine.decide(a["id"], "continue", "İrem", make_rule=True)
     rule = engine.rules()[0]
     engine.update_rule(rule["id"], "İrem", active=False)
-    b = alert(engine, "pres-2", "air_leak")
+    b = alert(engine, "apre-2", "air_leak")
     assert b["status"] == "pending"
     engine.decide(b["id"], "stop", "İrem")
     run(engine, 60)
     engine.update_rule(rule["id"], "İrem", action="stop", active=True)
-    assert alert(engine, "pres-2", "air_leak")["action"] == "stop"
+    assert alert(engine, "apre-2", "air_leak")["action"] == "stop"
 
 
 def test_rule_asks_again_when_problem_is_worse(engine):
-    a = alert(engine, "pres-1", "air_leak", 0.8)
+    a = alert(engine, "apre-1", "air_leak", 0.8)
     engine.decide(a["id"], "continue", "İrem", make_rule=True)
-    worse = alert(engine, "pres-2", "air_leak", 1.8)
+    worse = alert(engine, "apre-2", "air_leak", 1.8)
     assert worse["status"] == "pending" and "Yeniden karar" in worse["note"]
 
 
@@ -146,8 +146,8 @@ def test_api_flow(monkeypatch):
     e = Engine(Database(":memory:"), seed=42, models=MODELS)
     with TestClient(create_app(run_loop=False, engine=e)) as c:
         run(e, 30)
-        assert c.post("/api/simulation/fault", json=dict(machine_id="pres-1", fault="worn_tool")).status_code == 200
-        assert c.post("/api/simulation/fault", json=dict(machine_id="pres-1", fault="idle")).status_code == 409
+        assert c.post("/api/simulation/fault", json=dict(machine_id="apre-1", fault="worn_tool")).status_code == 200
+        assert c.post("/api/simulation/fault", json=dict(machine_id="apre-1", fault="idle")).status_code == 409
         run(e, 24)
         a = c.get("/api/state").json()["machines"][0]["alert"]
         url = f"/api/alerts/{a['id']}/decision"
@@ -163,13 +163,13 @@ def test_api_flow(monkeypatch):
 def test_device_reading_needs_key_and_never_gets_commands(monkeypatch):
     monkeypatch.setenv("DEVICE_KEY", "test-anahtari")
     e = Engine(Database(":memory:"), seed=42, models=MODELS)
-    body = dict(power_kw=12, air_m3h=9, temp_c=48, vibration_mms=1, parts=0, scrap=0, interval_min=2)
+    body = dict(power_kw=32, air_m3h=9, temp_c=165, vibration_mms=1, parts=0, scrap=0, interval_min=2)
     with TestClient(create_app(run_loop=False, engine=e)) as c:
-        url = "/api/machines/pres-1/readings"
+        url = "/api/machines/apre-1/readings"
         assert c.post(url, json=body).status_code == 401
         for _ in range(30):
             assert c.post(url, json=body, headers={"X-Device-Key": "test-anahtari"}).status_code == 202
-        m = e.machines["pres-1"]
+        m = e.machines["apre-1"]
         assert m.alert["cause"] == "idle"
         e.decide(m.alert["id"], "hold", "İrem")
         assert m.sim.state == "running" and "elle" in m.alert["note"]
@@ -179,15 +179,15 @@ def test_machine_name_survives_price_change_and_restart():
     db = Database(":memory:")
     e = Engine(db, seed=42, models=MODELS)
     with TestClient(create_app(run_loop=False, engine=e)) as c:
-        assert c.patch("/api/machines/pres-1", json=dict(name="Büyük pres")).status_code == 200
-        assert c.patch("/api/machines/pres-1", json=dict(name="   ")).status_code == 409
+        assert c.patch("/api/machines/apre-1", json=dict(name="Büyük apre")).status_code == 200
+        assert c.patch("/api/machines/apre-1", json=dict(name="   ")).status_code == 409
         prices = c.get("/api/settings").json()
         assert c.put("/api/settings", json=prices).status_code == 200
-    assert Engine(db, seed=1, models=MODELS).machines["pres-1"].info["name"] == "Büyük pres"
+    assert Engine(db, seed=1, models=MODELS).machines["apre-1"].info["name"] == "Büyük apre"
 
 
 def test_hold_is_recommended_when_machine_waits(engine):
-    assert alert(engine, "pres-1", "idle")["recommendation"] == "hold"
+    assert alert(engine, "apre-1", "idle")["recommendation"] == "hold"
 
 
 def test_settings_from_older_version_are_completed():
@@ -199,15 +199,32 @@ def test_settings_from_older_version_are_completed():
 
 
 def test_restart_clears_history_but_keeps_names_and_prices(engine):
-    engine.rename("pres-1", "Büyük pres")
-    a = alert(engine, "pres-1", "worn_tool")
+    engine.rename("apre-1", "Büyük apre")
+    a = alert(engine, "apre-1", "worn_tool")
     engine.decide(a["id"], "stop", "İrem", make_rule=True)
     run(engine, 60)
     engine.restart()
     report = engine.report()
     assert report["summary"]["total"] == 0 and report["summary"]["avoided"] == 0
     assert report["events"] == [] and engine.rules() == []
-    assert engine.db.repair_estimate("hydraulic_press", "worn_tool")["count"] == 40
-    assert engine.machines["pres-1"].info["name"] == "Büyük pres"
+    assert engine.db.repair_estimate("finishing", "worn_tool")["count"] == 40
+    assert engine.machines["apre-1"].info["name"] == "Büyük apre"
     run(engine, 30)
-    assert alert(engine, "pres-1", "worn_tool")["status"] == "pending"
+    assert alert(engine, "apre-1", "worn_tool")["status"] == "pending"
+
+
+def test_units_and_names_follow_the_machine(engine):
+    a = alert(engine, "apre-1", "worn_tool")
+    assert a["cause_label"] == "Aşınmış silindir"
+    assert "metre" in a["loss"]["stop"]["items"][0]["formula"]
+    assert any(s["label"] == "Metre başına enerji" for s in a["signals"])
+    b = alert(engine, "enjeksiyon-1", "worn_tool")
+    assert b["cause_label"] == "Aşınmış kalıp" and "parça" in b["loss"]["stop"]["items"][0]["formula"]
+
+
+def test_rules_of_removed_machine_types_are_dropped(tmp_path):
+    path = str(tmp_path / "old.db")
+    db = Database(path)
+    db.run("INSERT INTO rules VALUES(1,'hydraulic_press','worn_tool','stop',1,1000,'İrem','2026')")
+    e = Engine(Database(path), seed=1, models=MODELS)
+    assert e.rules() == []

@@ -20,10 +20,10 @@ Sonra http://localhost:8000 adresini aç. İlk kurulum internet ister, sonrası 
 ## 2 dakikalık demo
 
 1. **Canlı:** Dört makine "Sorun yok" gösterir. Demo panelinden planlı duruşa kalan süreyi 6 saat yap.
-2. Pres 1 için **Aşınmış takım** başlat. Yaklaşık 15 saniye sonra uyarı gelir.
+2. Apre 1 için **Aşınmış parça** başlat. Yaklaşık 15 saniye sonra uyarı gelir.
 3. **Uyarılar:** Nedeni ve iki kayıp tahminini göster, "Hesabı göster" ile formülü aç.
 4. "Bu kararı kural yap" seçeneğini işaretle ve **Durdur**'a bas.
-5. Aynı sorunu Pres 2'de başlat. Sistem kuralı kendisi uygular.
+5. Aynı sorunu Apre 2'de başlat. Sistem kuralı kendisi uygular.
 6. Enjeksiyon 1'de **Tanımadığı bir sorun** başlat. Sistem neden uydurmaz, kontrol ister.
 7. **Rapor:** Önlenen tahmini kaybı ve karar geçmişini göster.
 
@@ -51,6 +51,8 @@ DUR   = onarım süresi × parça/saat × parça başı kâr + yeniden başlatma
 
 **Başlangıç değerleri:** Elektrik 4,81 TL/kWh, EPDK'nın 4 Nisan 2026 alçak gerilim sanayi tarifesidir (enerji ve dağıtım, vergiler hariç). Üretim hızı, parça maliyeti, kazanç, başlatma ve arıza tutarları küçük bir atölye için **varsayımdır**. Ayarlar ekranından değiştirilebilir. Rapordaki aylık ve yıllık etki, girilen makine sayısı, sorun sıklığı ve yanlış karar oranına bağlı bir senaryodur.
 
+**Makineler:** İki apre makinesi (kumaş, metre), bir plastik enjeksiyon ve bir konveyör (parça). Apre hızı 20 m/dk alındı. Aprede ısıtma buhar veya gazla yapılır; bu sürüm yalnızca elektriği hesaplar, ısı kaybını hesaplamaz.
+
 **Kuralın sınırları:** Kural yalnızca aynı makine tipi ve aynı sorunda geçerlidir. Kayıp, kuraldaki düzeyin 1,5 katını aşarsa sistem yeniden sorar. Nedeni belirsiz sorun kurala dönüşemez.
 
 ## Kişiselleştirme
@@ -62,12 +64,12 @@ Ayarlar ekranından adını, işletme adını, rengi, açık veya koyu görünü
 Sunucuyu `DEVICE_KEY` ile başlat, cihazdan (örneğin ESP32) ölçüm gönder:
 
 ```bash
-curl -X POST http://localhost:8000/api/machines/pres-1/readings \
+curl -X POST http://localhost:8000/api/machines/apre-1/readings \
   -H "X-Device-Key: $DEVICE_KEY" -H "Content-Type: application/json" \
-  -d '{"power_kw":22.4,"air_m3h":30,"temp_c":48,"vibration_mms":2.0,"parts":3,"scrap":0,"interval_min":2}'
+  -d '{"power_kw":55.2,"air_m3h":30,"temp_c":165,"vibration_mms":2.0,"parts":40,"scrap":0,"interval_min":2}'
 ```
 
-`parts` ve `scrap`, son ölçümden beri sayılan adettir; `interval_min` o sürenin dakikasıdır. Veri geldikçe o makinede simülasyon durur. Sistem **gerçek makineye durdurma komutu göndermez**, kararı operatör uygular. Gerçek makinede optimum aralığın o makinenin kendi verisiyle yeniden öğrenilmesi gerekir.
+`parts` ve `scrap`, son ölçümden beri sayılan parça (aprede metre) miktarıdır; `interval_min` o sürenin dakikasıdır. Veri geldikçe o makinede simülasyon durur. Sistem **gerçek makineye durdurma komutu göndermez**, kararı operatör uygular. Gerçek makinede optimum aralığın o makinenin kendi verisiyle yeniden öğrenilmesi gerekir.
 
 ## Arayüzü değiştirmek
 
