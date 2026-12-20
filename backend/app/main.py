@@ -65,6 +65,7 @@ class TypePrice(BaseModel):
     part_cost: float = Field(ge=0, le=1e6)
     profit: float = Field(ge=0, le=1e6)
     restart_cost: float = Field(ge=0, le=1e7)
+    wake_cost: float = Field(ge=0, le=1e7)
     failure_cost: float = Field(ge=0, le=1e8)
 
 

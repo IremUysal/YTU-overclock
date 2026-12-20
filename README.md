@@ -49,6 +49,8 @@ DUR   = onarım süresi × parça/saat × parça başı kâr + yeniden başlatma
 
 "Devam" seçeneği, onarımın planlı duruşta üretim kaybı olmadan yapılacağını varsayar. Boşta çalışmada süre, planlı duruş yerine tahmini beklemedir.
 
+**Başlangıç değerleri:** Elektrik 4,81 TL/kWh, EPDK'nın 4 Nisan 2026 alçak gerilim sanayi tarifesidir (enerji ve dağıtım, vergiler hariç). Üretim hızı, parça maliyeti, kazanç, başlatma ve arıza tutarları küçük bir atölye için **varsayımdır**. Ayarlar ekranından değiştirilebilir. Rapordaki aylık ve yıllık etki, girilen makine sayısı, sorun sıklığı ve yanlış karar oranına bağlı bir senaryodur.
+
 **Kuralın sınırları:** Kural yalnızca aynı makine tipi ve aynı sorunda geçerlidir. Kayıp, kuraldaki düzeyin 1,5 katını aşarsa sistem yeniden sorar. Nedeni belirsiz sorun kurala dönüşemez.
 
 ## Kişiselleştirme

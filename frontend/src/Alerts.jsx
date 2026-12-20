@@ -52,7 +52,7 @@ function Alert({ m, a, user }) {
       {pending ? (
         <>
           <p className="advice">{a.recommendation
-            ? <>Öneri: <b>{ACTIONS[a.recommendation]}</b>. Tahmini fark {tl(a.loss.difference)}.</>
+            ? <>Öneri: <b>{ACTIONS[a.recommendation]}</b>. Tahmini fark <b>{tl(a.loss.difference)}</b>, diğer seçenekten %{num((a.loss.difference / top) * 100, 0)} daha az kayıp.</>
             : 'Neden bilinmediği için öneri verilmiyor. Makineyi kontrol ettir.'}</p>
           {a.cause !== 'unknown' && (
             <label className="check"><input type="checkbox" checked={rule} onChange={(e) => setRule(e.target.checked)} />

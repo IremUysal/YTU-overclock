@@ -184,3 +184,15 @@ def test_machine_name_survives_price_change_and_restart():
         prices = c.get("/api/settings").json()
         assert c.put("/api/settings", json=prices).status_code == 200
     assert Engine(db, seed=1, models=MODELS).machines["pres-1"].info["name"] == "Büyük pres"
+
+
+def test_hold_is_recommended_when_machine_waits(engine):
+    assert alert(engine, "pres-1", "idle")["recommendation"] == "hold"
+
+
+def test_settings_from_older_version_are_completed():
+    db = Database(":memory:")
+    old = db.settings()
+    del old["types"]["conveyor"]["wake_cost"]
+    db.save_settings(old)
+    assert db.settings()["types"]["conveyor"]["wake_cost"] == 1.0

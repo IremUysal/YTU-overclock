@@ -58,7 +58,11 @@ class Database:
             self.con.commit()
 
     def settings(self):
-        return json.loads(self.one("SELECT data FROM settings")["data"])
+        data = json.loads(self.one("SELECT data FROM settings")["data"])
+        # Eski veritabanlarında bulunmayan alanlar varsayılanla tamamlanır.
+        for mtype, values in DEFAULT_SETTINGS["types"].items():
+            data["types"][mtype] = {**values, **data["types"].get(mtype, {})}
+        return data
 
     def save_settings(self, data):
         self.run("UPDATE settings SET data=?", json.dumps(data))

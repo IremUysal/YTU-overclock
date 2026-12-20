@@ -97,3 +97,4 @@ table { width: 100%; border-collapse: collapse; margin-top: 8px; } td, th { text
 .log li { display: flex; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); } .log time { color: var(--muted); }
 .measure { margin-bottom: 12px; } .measure .bar { display: block; height: 12px; background: var(--ground); margin-top: 4px; } .measure .bar i { display: block; height: 100%; background: var(--accent); } .measure + .measure .bar i { background: var(--signal); }
 @media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
+.impact { display: flex; flex-wrap: wrap; gap: 8px 36px; } .impact b { font-family: var(--display); font-stretch: 88%; font-weight: 650; font-size: 34px; line-height: 1.15; }

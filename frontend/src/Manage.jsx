@@ -54,6 +54,29 @@ function RealData() {
   )
 }
 
+function Projection({ avoided, decided }) {
+  const [machines, setMachines] = useState('10')
+  const [events, setEvents] = useState('2')
+  const [wrong, setWrong] = useState('30')
+  const average = decided ? avoided / decided : 0
+  const monthly = average * (Number(machines) || 0) * (Number(events) || 0) * (Number(wrong) || 0) / 100
+  return (
+    <section className="card">
+      <h2>Fabrika genelinde tahmini etki</h2>
+      {!decided ? <p className="muted">Hesap için önce bir uyarıda karar ver.</p> : <>
+        <p>Karar başına ortalama <b>{tl(average)}</b>. Aşağıdaki üç değer varsayımdır, kendi fabrikana göre değiştir.</p>
+        <div className="fields">
+          <label>Makine sayısı<input type="number" min="1" max="1000" value={machines} onChange={(e) => setMachines(e.target.value)} /></label>
+          <label>Makine başına aylık sorun<input type="number" min="0" max="100" step="any" value={events} onChange={(e) => setEvents(e.target.value)} /></label>
+          <label>Sistemsiz yanlış karar (%)<input type="number" min="0" max="100" value={wrong} onChange={(e) => setWrong(e.target.value)} /></label>
+        </div>
+        <p className="impact"><span><b>{tl(monthly)}</b> ayda</span><span><b>{tl(monthly * 12)}</b> yılda</span></p>
+      </>}
+      <p className="muted small">Senaryo hesabıdır: simülasyondaki ortalama × makine × sorun sayısı × yanlış karar oranı. Ölçülmüş tasarruf değildir.</p>
+    </section>
+  )
+}
+
 const RESULT = { pending: 'Karar bekliyor', active: 'Sürüyor', resolved: 'Giderildi', closed: 'Kapandı' }
 
 export function Report({ minute }) {
@@ -69,6 +92,7 @@ export function Report({ minute }) {
         <p>Önlenen tahmini kayıp. Seçilen kararların, diğer seçeneğe göre farkının toplamıdır; ölçülmüş tasarruf değildir.</p>
       </section>
       <p className="counts"><span><b>{s.total}</b> uyarı</span><span><b>{s.by_rule}</b> kuralla çözüldü</span><span><b>{s.pending}</b> karar bekliyor</span></p>
+      <Projection avoided={s.avoided} decided={s.decided} />
       <RealData />
       <section className="card">
         <h2>Uyarı geçmişi</h2>
@@ -85,7 +109,7 @@ export function Report({ minute }) {
   )
 }
 
-const FIELDS = [['part_cost', 'Parça maliyeti (TL)'], ['profit', 'Parça başı kâr (TL)'], ['restart_cost', 'Yeniden başlatma (TL)'], ['failure_cost', 'Arıza maliyeti (TL)']]
+const FIELDS = [['part_cost', 'Parça maliyeti (TL)'], ['profit', 'Parça başı kazanç (TL)'], ['restart_cost', 'Onarım sonrası başlatma (TL)'], ['wake_cost', 'Beklemeden dönüş (TL)'], ['failure_cost', 'Arıza maliyeti (TL)']]
 
 function MachineName({ m }) {
   const [name, setName] = useState(m.name)
@@ -149,7 +173,7 @@ export function Settings({ prefs, setPrefs, machines }) {
       <form className="prices" onSubmit={save}>
       <h2>Fiyatlar</h2>
       <section className="card fields">{field('Elektrik fiyatı (TL/kWh)', data.energy_price, (v) => setData({ ...data, energy_price: v }))}</section>
-      <p className="note">Başlangıç fiyatları örnektir. Kendi fabrikanın değerleriyle değiştir.</p>
+      <p className="note">Elektrik fiyatı EPDK'nın 4 Nisan 2026 sanayi tarifesidir (alçak gerilim, vergiler hariç). Diğer tutarlar varsayımdır, kendi fabrikanın değerleriyle değiştir. Parça başı kazanç, satış fiyatından malzemenin çıkmış hâlidir.</p>
       {Object.entries(data.types).map(([t, v]) => (
         <section key={t} className="card"><h2>{meta.types[t]}</h2>
           <div className="fields">{FIELDS.map(([k, label]) => field(label, v[k], (x) => setType(t, k, x)))}</div></section>

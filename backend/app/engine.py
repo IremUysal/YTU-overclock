@@ -192,7 +192,7 @@ class Engine:
             excess_scrap_h=max(scrap, 0), part_cost=price["part_cost"], hours_left=hours_left,
             failure_prob=0 if idle else risk, failure_cost=price["failure_cost"],
             repair_h=repair["mid"], repair_low_h=repair["low"], repair_high_h=repair["high"],
-            parts_h=f["parts_h"], profit=price["profit"], restart_cost=price["restart_cost"])
+            parts_h=f["parts_h"], profit=price["profit"], restart_cost=price["wake_cost" if idle else "restart_cost"])
         a["history_count"] = repair["count"]
         if a["cause"] == "unknown":
             a["recommendation"] = None
@@ -340,7 +340,7 @@ class Engine:
         return dict(minute=self.minute, planned_min=self.planned, paused=self.paused, machines=out)
 
     def report(self):
-        s = self.db.one("""SELECT COUNT(*) total, COALESCE(SUM(avoided),0) avoided,
+        s = self.db.one("""SELECT COUNT(*) total, COALESCE(SUM(avoided),0) avoided, COALESCE(SUM(action IS NOT NULL),0) decided,
             COALESCE(SUM(rule_id IS NOT NULL AND decided_by LIKE 'Kural #%'),0) by_rule,
             COALESCE(SUM(status='pending'),0) pending FROM alerts""")
         rows = self.db.all("SELECT * FROM alerts ORDER BY id DESC LIMIT 50")

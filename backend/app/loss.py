@@ -46,7 +46,7 @@ def compare(*, excess_kwh_h, energy_price, excess_scrap_h, part_cost, hours_left
                   high=round(high * parts_h * profit + restart_cost, 2), items=[
             dict(label="Yapılamayan üretim", tl=round(production, 2),
                  formula=f"{tr(repair_h, 2)} saat × {parts_h:.0f} parça × {price(profit)} TL"),
-            dict(label="Yeniden başlatma", tl=round(restart_cost, 2), formula="Ayarlardaki sabit tutar"),
+            dict(label="Yeniden başlatma", tl=round(restart_cost, 2), formula="Ayarlar'daki sabit tutar"),
         ]),
         cheaper="stop" if stop < go else "continue",
         difference=round(abs(go - stop), 2),
